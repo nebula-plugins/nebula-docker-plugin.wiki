@@ -74,6 +74,13 @@ where:
 | `dockerRepo`      | Map<String,String|Closure> | [test: "titan-registry.main.us-east-1.dyntest.netflix.net:7001/${project.group}/${project.applicationName}", prod: "titan-registry.main.us-east-1.dynprod.netflix.net:7001/${project.group}/${project.applicationName}"] | Map of environment to docker repository. The docker repository can be specified as a String **OR** as a closure. This allows for the docker image to be deployed in different environments / repos. For instance, if you have a different docker repo for 'test' and 'prod' you can define this as `project.nebulaDocker.dockerRepo = [test: 'http://url.for.test/path', prod: 'https://url.prod:port/path']`. If you supply a closure here, it will be invoked and the result of the closure is used as the repo url, as such ensure your closure returns a string. _Note_ that the keys of this map are used to generate `environments` property on the `project.nebulaDocker`. |
 | `dockerImage`     | Closure            | `null` (not set)                                 | Closure to execute when building the docker image. By default the code just creates the `appDir` directory and symlinks `appDirLatest` to it and sets the entry point to the shell script in `appDirLatest/bin`. If you need any other files or symlinks or commands to be executed, specify them here. |
 | `tagVersion`      | Closure<String>    | `{ "${project.version}" }`                       | Closure used to set the tag on the docker image. Typically the code will set 2 tags: one with the application version and one with <code>latest</code>. This closure allows you to define the tagging for the application version. |
+| `dockerRepoAuth`  | boolean            | `false`                                          | This is a simple flag to indicate whether or not to add `registryCredentials` to the underlying docker extension for specifying user credentials. See also `dockerRepoUsername` and `dockerRepoPassword`. |
+| `dockerRepoUsername` | String          | `null` (not set)                                 | The username to use when registry auth is enabled via `dockerRepoAuth`. See also `dockerRepoPassword`. |
+| `dockerRepoPassword` | String          | `null` (not set)                                 | The password to use when registry auth is enabled via `dockerRepoAuth`. See also `dockerRepoUsername`. |
+| `dockerRepoEmail` | String             | `null` (not set)                                 | The email address to use for docker repo authentication (see `dockerRepoAuth`). |
+| `tagWithoutPush`  | boolean            | false                                            | Do we only tag images (locally) or also push the tags to origin.                          |
+
+
 
 # Boilerplate Code
 
