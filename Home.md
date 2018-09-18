@@ -1,4 +1,6 @@
-The plugin relies on the `application` plugin, which offers the `distTar` task; the `distTar` task will create a tarball using name format `applicationName-version.tar` (e.g. `application-1.0.1.tar`). This tarball will unpack in a directory which contains the version number (e.g. `application-1.0.1` in the above example) -- and as such when applying the `gradle-docker-plugin` the entry point to the docker image would be set in this case to `/application-1.0.1/bin/application`. Each incremental version will see a change in the tarball name and therefore in the docker image entry point. This has the implication of having to update other systems which need to start the docker image with the new version/path. 
+The plugin _relies_ on the `application` plugin, which offers the `distTar` task; the `distTar` task will create a tarball using name format `applicationName-version.tar` (e.g. `application-1.0.1.tar`). This tarball will unpack in a directory which contains the version number (e.g. `application-1.0.1` in the above example) -- and as such when applying the `gradle-docker-plugin` the entry point to the docker image would be set in this case to `/application-1.0.1/bin/application`. Each incremental version will see a change in the tarball name and therefore in the docker image entry point. This has the implication of having to update other systems which need to start the docker image with the new version/path. 
+
+(Please note that _relies_ in the above paragraph refers to the fact that you *have* to apply the `application` plugin to your gradle build before applying this plugin.)
 
 To eliminate this issue, the plugin adds a symlink in the docker image : `appicationName-latest` -> `applicationName-version` directory and then uses the symlink to define the docker image entry point to be `application-latest/bin/application`. The `distTar` plugin will still generate a versioned tar and directory as per before, but simply adding the symlink in the docker image means that the docker image entry point is consistent across different versions of the docker image.
 
@@ -22,9 +24,10 @@ buildscript {
 }
 ```
 
-Note that you can use a specific version if you want rather than `latest.release`. Then simply apply the plugin in your `build.gradle`:
+Note that you can use a specific version if you want rather than `latest.release`. Then simply apply the plugin in your `build.gradle` (remember you *have* to also apply the `application` plugin *before* this plugin):
 
 ```
+apply plugin: 'application'
 apply plugin: 'nebula.docker'
 ```
 
